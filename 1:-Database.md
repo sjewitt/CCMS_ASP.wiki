@@ -60,7 +60,8 @@ The create SQL is as follows
  - `edit_user` - required int (foreign key lookup, not enforced) of user who made this particular `content_version`
  - `updated_date` - required datetime of saved date of this `content_version`
 
-```sql
+### SQL
+```
 USE [ccms]
 GO
 SET ANSI_NULLS ON
