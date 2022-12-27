@@ -4,7 +4,9 @@ The back end database consists of 10 tables describing the objects used in the s
 Create a database called `ccms`.
 
 ## Content
-The Content table holds metadata that applies to all instances of a given Content object. The following fields are defined. :
+The Content table holds metadata that applies to all ContentInstance objects associated with a given Content object. The Content table entries are abstracted to the controller `\ccms_asp\engine\classes\Content.asp` code. 
+
+The following fields are defined. :
 
  - `id` - auto-increment primary key.
  - `name` - required string name of the Content object 
