@@ -4,7 +4,7 @@ The back end database consists of 10 tables describing the objects used in the s
 Create a database called `ccms`.
 
 ## `content` table
-The Content table holds metadata that applies to all ContentInstance objects associated with a given Content object. The Content table entries are abstracted to the controller `\ccms_asp\engine\classes\Content.asp` code. 
+The `content` table holds metadata that applies to all ContentInstance objects associated with a given Content object. The `content` table entries are abstracted to the controller `\ccms_asp\engine\classes\Content.asp` code. 
 
 The following fields are defined. :
 
@@ -22,7 +22,6 @@ The following fields are defined. :
 
 Note that most of these fields should probably not allow NULL. This is to do...
 
-### SQL
 The create SQL is as follows. You can adapt the field length as needed:
 
 ```sql
@@ -51,6 +50,8 @@ GO
 ## `content_version` table
 The `content_version` table holds data representing each ContentInstance object. Currently, each save will generate a new ContentInstance object, therefore generating an audit trail of all edits. This is currently less than ideal because the initial instance never has content... And also the creation of a new instance should only be automatic if the current user permissions DO NOT allow STATE_CHANGE. This is to do.
 
+The `content_version` table entries are abstracted to the controller `\ccms_asp\engine\classes\ContentInstance.asp` code. 
+
 The create SQL is as follows
  - `id` - auto-increment primary key.
  - `content_id` - required foreign key (though not enforced) associating this `content_instance` with its containing `content`.
@@ -60,7 +61,6 @@ The create SQL is as follows
  - `edit_user` - required int (foreign key lookup, not enforced) of user who made this particular `content_version`
  - `updated_date` - required datetime of saved date of this `content_version`
 
-### SQL
 ```sql
 USE [ccms]
 GO
@@ -80,8 +80,35 @@ CREATE TABLE [dbo].[content_version](
 GO
 ```
 
+## `layout` table
+This table holds the relative paths to Layout template files, and a flag indicating whether that layout is active (this is to do). 
 
-# Required default content
+The `layout` table entries are abstracted to the controller `\ccms_asp\engine\classes\Content.asp` code. 
+
+ - `id` - auto-increment primary key.
+ - `layout_url` - required varchar relative URL of template file.
+ - `active` - int indicating whether this template is available for use. This is not yet implemented.
+
+```sql
+USE [ccms]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[layout](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[layout_url] [varchar](255) NOT NULL,
+	[active] [int] NULL
+) ON [PRIMARY]
+GO
+```
+
+### Required layout data
+The system setup requires that at least one row is added to this table, specifying a file holding the source HTML for a layout Template. This is because it is not possible to access any management or editing functions without a page template on which to render them.
+
+I will eventually package this up with a couple of demo layout templates (_Home and Contentpage_).
+
 
 
 
