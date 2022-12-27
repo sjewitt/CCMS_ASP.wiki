@@ -22,7 +22,7 @@ The hierarchy (Viewtree object) allows for a Template to be assigned to any Node
 ## Viewtree separate from pages
 A Viewtree can be assembled from Nodes - that is, references to Page objects, thus allowing for the same Page to be present multiple times in different hierarchical locations.
 
-## Built-in standard Navigation pattern code
+## Built-in standard Navigation patterns code
 In addition to the Navgigation API class which provides some simple methods to access various properties and structures of the current Viewtree, a number of functions are provided which use the Navigation API methods, to generate commonly used page navigation links, outputting as HTML lists:
  - top level section nav - i.e. main sections nav
  - left hand section navigation - shows descendants of current section
@@ -32,7 +32,7 @@ In addition to the Navgigation API class which provides some simple methods to a
 The API code tries to represent the underlying database table structure, and provides methods that should be applied, ultimately, to the underlying data.
 
 ## Built-in standard tag set
-A number of Template tags are recognised by the provided rendering and editing code
+A number of Template tags are recognised by the provided rendering and editing code and can be used in any custom Template. May of these will trigger permission-based editing options on login.
 
 ## Hook for custom presentation code
 There is a rendering hook in the provided code that allows for arbitrary custom code execution, including...
@@ -57,7 +57,7 @@ I added an image upload capability, actually via a modification of an old image 
 Similarly, downloadable items (pdf etc.) can be uploaded, and these also become available in the TinyMCE editor automatically.
 
 ## User permissions
-
-## Presentation features
+I created a management interface to add Users to the database and apply permissions to the users, allowing access - or not - to different bits of functionality with the editing environment
 
 # Things to do
+There are a number of fixes and tidy-ups needed, and details can be seen in this repo's Issues.
