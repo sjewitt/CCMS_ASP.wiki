@@ -1,7 +1,35 @@
 # Database structure
-The back end database consists of 10 tables describing the objects used in the system and the relationship between them. The tables describing the objects map directly to corresponding SSJS Classes in the '/ccms_asp/engine/classes/' namespace. This table does not need to be populated during the initial setup of the system.
+The back end database consists of 10 tables describing the objects used in the system and the relationship between them. The tables describing the objects map directly to corresponding SSJS Classes in the `/ccms_asp/engine/classes/` namespace. 
 
-Create a database called `ccms`.
+Create a database called `ccms`, and create the following tables within it:
+
+# Object tables
+
+## `users` table
+This table is required to be populated by at least one user because there are dependencies later on with other needed data that reference a user.
+
+```sql
+CREATE TABLE [users](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[login] [varchar](50) NOT NULL,
+	[password] [varchar](50) NOT NULL,
+	[fullname] [varchar](255) NOT NULL,
+	[email] [nvarchar](50) NULL,
+	[active] [bit] NOT NULL,
+	[permissions] [int] NOT NULL
+)
+```
+Note that The `permissions` field holds a bitmask, currently held only in the code. It may be useful to abstract this to a new table at some point.
+
+Create an admin user with full rights:
+
+```sql
+insert into users 
+    (login, password, fullname, email, active, permissions) 
+values 
+    ('admin', 'password', 'Administrator', 'admin@yourdomain.com',1 ,1)
+```
+Substituting your own password and optional email of course. The permission `1` is full admin rights.
 
 ## `content` table
 The `content` table holds metadata that applies to all ContentInstance objects associated with a given Content object. The `content` table entries are abstracted to the controller `\ccms_asp\engine\classes\Content.asp` code. 
@@ -114,6 +142,17 @@ Note that it is not currently possible to add templates via the admin manage Lay
 
 I will eventually package this up with a couple of demo layout templates (_Home and Contentpage_).
 
+For example:
+
+```sql
+insert into layout 
+    (layout_url, active) 
+values 
+    ('template_name.tmpl',1)
+```
+
+where `template_name.tmpl` is a text file containing HTML markup and CCMS render tags, existing in the namespace `\ccms_asp\templates`. The underlying controller code expects any templates defined to exist as physical files in the above namespace.
+
 ## `page` table
 The `page` table holds data that is abstracted in the controller code `\ccms_asp\engine\classes\Page.asp` class. A Page collects the data for a single web page.
 
@@ -128,8 +167,7 @@ The `page` table holds data that is abstracted in the controller code `\ccms_asp
  - `created_user` - required int, FK to `users` table, the created user of this page instance.
  - `updated_date` - optional datetime, the updated date of this page instance. This should probably be required.
  - `updated_user` - required int, FK to `users` table, the updating user of this page instance.
- - `layout_id` - optional int, FK to `layout` table. Probably redundant nowl; originally intended as the layout template applied to this page. See the `viewtree` section (link TODO).
-
+ - `layout_id` - optional int, FK to `layout` table. Probably redundant now; originally intended as the layout template applied to this page, but see the `viewtree` section, as this supersedes this (link TODO).
 
 The create SQL is as follows:
 
@@ -158,9 +196,25 @@ GO
 ```
 
 ### Required `page` data
+At least one entry is needed here up front, to allow a page to be displayed when first setting up the system:
+
+```sql
+insert into page 
+    (state,name,linktext,title, created_user) 
+values 
+    (1,'home','Home','Homepage', 1)
+```
+
+Note that the user MUST EXIST in the users table!
+
+# Relationship tables
 
 
+# Lookup tables
+Currently, there is only one lookup table, though the Permissions could well benefit from also being held in a table. 
 
+The existing `state` lookup table should be considered **read only**, and **must** be populated prior to the system being used. The values therein are used for workflow states of various object types, and will restrict the visibility of any editing controls and options within them depending on the permissions mask applied to the logged in user. 
 
+It is planned that content objects flagged with a state other than ACTIVE on a logged into page, or indeed pages themselves, will only be visible to logged in users with appropriate permissions.
 
 
