@@ -3,7 +3,7 @@ The back end database consists of 10 tables describing the objects used in the s
 
 Create a database called `ccms`.
 
-## content
+## `content` table
 The Content table holds metadata that applies to all ContentInstance objects associated with a given Content object. The Content table entries are abstracted to the controller `\ccms_asp\engine\classes\Content.asp` code. 
 
 The following fields are defined. :
@@ -48,7 +48,7 @@ CREATE TABLE [dbo].[content](
 GO
 ```
 
-## content_version
+## `content_version` table
 The `content_version` table holds data representing each ContentInstance object. Currently, each save will generate a new ContentInstance object, therefore generating an audit trail of all edits. This is currently less than ideal because the initial instance never has content... And also the creation of a new instance should only be automatic if the current user permissions DO NOT allow STATE_CHANGE. This is to do.
 
 The create SQL is as follows
