@@ -52,7 +52,6 @@ The `content_version` table holds data representing each ContentInstance object.
 
 The `content_version` table entries are abstracted to the controller `\ccms_asp\engine\classes\ContentInstance.asp` code. 
 
-The create SQL is as follows
  - `id` - auto-increment primary key.
  - `content_id` - required foreign key (though not enforced) associating this `content_instance` with its containing `content`.
  - `version_id` - required int indicating this `content_instance` version number. This is controlled by the associated code.
@@ -60,6 +59,8 @@ The create SQL is as follows
  - `data` - optional text data holding the editable content. Originates from he TinyMCE editor.
  - `edit_user` - required int (foreign key lookup, not enforced) of user who made this particular `content_version`
  - `updated_date` - required datetime of saved date of this `content_version`
+
+The create SQL is as follows:
 
 ```sql
 USE [ccms]
@@ -89,6 +90,8 @@ The `layout` table entries are abstracted to the controller `\ccms_asp\engine\cl
  - `layout_url` - required varchar relative URL of template file.
  - `active` - int indicating whether this template is available for use. This is not yet implemented.
 
+The create SQL is as follows:
+
 ```sql
 USE [ccms]
 GO
@@ -104,12 +107,46 @@ CREATE TABLE [dbo].[layout](
 GO
 ```
 
-### Required layout data
+### Required `layout` data
 The system setup requires that at least one row is added to this table, specifying a file holding the source HTML for a layout Template. This is because it is not possible to access any management or editing functions without a page template on which to render them.
+
+Note that it is not currently possible to add templates via the admin manage Layouts although the UI option is there. See UI description (link TODO) for details.
 
 I will eventually package this up with a couple of demo layout templates (_Home and Contentpage_).
 
+## `page` table
+The `page` table holds data that is abstracted in the controller code `\ccms_asp\engine\classes\Page.asp` class. A Page collects the data for a single web page.
 
+ - `id` - auto-increment primary key.
+ - `state` - required int, FK to `state` table. This flag is used for publication workflow. .
+
+The create SQL is as follows:
+
+```sql
+USE [ccms]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[page](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[state] [int] NOT NULL,
+	[name] [varchar](255) NULL,
+	[linktext] [varchar](255) NOT NULL,
+	[title] [varchar](50) NULL,
+	[description] [varchar](255) NULL,
+	[keywords] [varchar](255) NULL,
+	[created_date] [datetime] NULL,
+	[created_user] [int] NOT NULL,
+	[updated_date] [datetime] NULL,
+	[updated_user] [int] NULL,
+	[layout_id] [int] NULL
+) ON [PRIMARY]
+GO
+```
+
+### Required `page` data
 
 
 
