@@ -1,9 +1,9 @@
 # Database structure
-The back end database consists of 10 tables describing the objects used in the system and the relationship between them. The tables describing the objects map directly to corresponding SSJS Classes in the '/ccms_asp/engine/classes/' namespace.
+The back end database consists of 10 tables describing the objects used in the system and the relationship between them. The tables describing the objects map directly to corresponding SSJS Classes in the '/ccms_asp/engine/classes/' namespace. This table does not need to be populated during the initial setup of the system.
 
 Create a database called `ccms`.
 
-## Content
+## content
 The Content table holds metadata that applies to all ContentInstance objects associated with a given Content object. The Content table entries are abstracted to the controller `\ccms_asp\engine\classes\Content.asp` code. 
 
 The following fields are defined. :
@@ -25,7 +25,6 @@ Note that most of these fields should probably not allow NULL. This is to do...
 ### SQL
 The create SQL is as follows. You can adapt the field length as needed:
 
-
 ```sql
 USE [ccms]
 GO
@@ -46,6 +45,37 @@ CREATE TABLE [dbo].[content](
 	[auth_group] [int] NULL,
 	[content_type] [int] NULL
 ) ON [PRIMARY]
+GO
+```
+
+## content_version
+The `content_version` table holds data representing each ContentInstance object. Currently, each save will generate a new ContentInstance object, therefore generating an audit trail of all edits. This is currently less than ideal because the initial instance never has content... And also the creation of a new instance should only be automatic if the current user permissions DO NOT allow STATE_CHANGE. This is to do.
+
+The create SQL is as follows
+ - `id` - auto-increment primary key.
+ - `content_id` - required foreign key (though not enforced) associating this `content_instance` with its containing `content`.
+ - `version_id` - required int indicating this `content_instance` version number. This is controlled by the associated code.
+ - `state_id` - required int indicating one of a fixed set of workflow states. Is a foreign key (not enforced) to the lookup table `state`
+ - `data` - optional text data holding the editable content. Originates from he TinyMCE editor.
+ - `edit_user` - required int (foreign key lookup, not enforced) of user who made this particular `content_version`
+ - `updated_date` - required datetime of saved date of this `content_version`
+
+```sql
+USE [ccms]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[content_version](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[content_id] [int] NOT NULL,
+	[version_id] [int] NOT NULL,
+	[state_id] [int] NOT NULL,
+	[data] [text] NULL,
+	[edit_user] [int] NOT NULL,
+	[updated_date] [datetime] NOT NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
 ```
 
