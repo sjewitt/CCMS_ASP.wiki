@@ -61,7 +61,7 @@ The create SQL is as follows
  - `updated_date` - required datetime of saved date of this `content_version`
 
 ### SQL
-```
+```sql
 USE [ccms]
 GO
 SET ANSI_NULLS ON
