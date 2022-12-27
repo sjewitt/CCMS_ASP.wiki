@@ -118,7 +118,18 @@ I will eventually package this up with a couple of demo layout templates (_Home 
 The `page` table holds data that is abstracted in the controller code `\ccms_asp\engine\classes\Page.asp` class. A Page collects the data for a single web page.
 
  - `id` - auto-increment primary key.
- - `state` - required int, FK to `state` table. This flag is used for publication workflow. .
+ - `state` - required int, FK to `state` table. This flag is used for publication workflow, though the back-end functionality is not yet in place.
+ - `name` - optional varchar, the name of this page instance. Possibly should be required.
+ - `linktext` - required varchar, the linktext of this page instance , used when HTML links are generated.
+ - `title` - optional varchar, the text rendered between HTML title tags of this page instance , used when a layout is applied to this page via `viewtree` references.
+ - `description` - optional varchar, the text rendered in HTML meta description tags of this page instance , used when a layout is applied to this page via `viewtree` references.
+ - `keywords` - optional varchar, the text rendered in HTML meta keywords tags of this page instance , used when a layout is applied to this page via `viewtree` references.
+ - `created_date` - optional datetime, the created date of this page instance. This should probably be required.
+ - `created_user` - required int, FK to `users` table, the created user of this page instance.
+ - `updated_date` - optional datetime, the updated date of this page instance. This should probably be required.
+ - `updated_user` - required int, FK to `users` table, the updating user of this page instance.
+ - `layout_id` - optional int, FK to `layout` table. Probably redundant nowl; originally intended as the layout template applied to this page. See the `viewtree` section (link TODO).
+
 
 The create SQL is as follows:
 
