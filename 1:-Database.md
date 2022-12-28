@@ -3,6 +3,21 @@ The back end database consists of 10 tables describing the objects used in the s
 
 Create a database called `ccms`, and create the following tables within it:
 
+ - Object tables
+   - `users`: Holds user data. At least one entry needed up front
+   - `content`: metadata for linked `content_version` list
+   - `content_version`: an instance of content
+   - `layout`: defines a layout template. At least one entry needed up front
+   - `page`: defines a page. At least one entry needed up front
+   - `viewtree`: holds a hierarchy of nodes, each abstracted to a `Node` object. At least one entry needed up front
+ - Content mapping table
+   - `page_content_ref`: links `content` with `page` as `n:1`
+ - Lookup tables 
+   - `content_types`: extendable groupings for content (news, article or whatever). At least one entry needed up front
+   - `state`: static workflow states for `content_instance` objects
+   - `session_data`: logged in session data for users
+
+
 # Object tables
 
 ## `users` table
