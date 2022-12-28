@@ -1,7 +1,7 @@
 # Database structure
 The back end database consists of 10 tables describing the objects used in the system and the relationship between them. The tables describing the objects map directly to corresponding SSJS Classes in the `/ccms_asp/engine/classes/` namespace. 
 
-Create a database called `ccms`, and create the following tables within it:
+Create a database called `ccms`, and create the following tables within it as described in the following sections:
 
  - Object tables
    - `users`: Holds user data. At least one entry needed up front
@@ -68,13 +68,7 @@ Note that most of these fields should probably not allow NULL. This is to do...
 The create SQL is as follows. You can adapt the field length as needed:
 
 ```sql
-USE [ccms]
-GO
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-CREATE TABLE [dbo].[content](
+CREATE TABLE [content](
 	[id] [int] IDENTITY(1,1) NOT NULL,
 	[name] [varchar](50) NOT NULL,
 	[description] [varchar](255) NULL,
@@ -86,8 +80,7 @@ CREATE TABLE [dbo].[content](
 	[updated_date] [datetime] NULL,
 	[auth_group] [int] NULL,
 	[content_type] [int] NULL
-) ON [PRIMARY]
-GO
+)
 ```
 
 ## `content_version` table
@@ -106,13 +99,7 @@ The `content_version` table entries are abstracted to the controller `\ccms_asp\
 The create SQL is as follows:
 
 ```sql
-USE [ccms]
-GO
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-CREATE TABLE [dbo].[content_version](
+CREATE TABLE [content_version](
 	[id] [int] IDENTITY(1,1) NOT NULL,
 	[content_id] [int] NOT NULL,
 	[version_id] [int] NOT NULL,
@@ -120,8 +107,7 @@ CREATE TABLE [dbo].[content_version](
 	[data] [text] NULL,
 	[edit_user] [int] NOT NULL,
 	[updated_date] [datetime] NOT NULL
-) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
-GO
+)
 ```
 
 ## `layout` table
@@ -136,18 +122,11 @@ The `layout` table entries are abstracted to the controller `\ccms_asp\engine\cl
 The create SQL is as follows:
 
 ```sql
-USE [ccms]
-GO
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-CREATE TABLE [dbo].[layout](
+CREATE TABLE [layout](
 	[id] [int] IDENTITY(1,1) NOT NULL,
 	[layout_url] [varchar](255) NOT NULL,
 	[active] [int] NULL
-) ON [PRIMARY]
-GO
+)
 ```
 
 ### Required `layout` data
@@ -187,13 +166,7 @@ The `page` table holds data that is abstracted in the controller code `\ccms_asp
 The create SQL is as follows:
 
 ```sql
-USE [ccms]
-GO
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-CREATE TABLE [dbo].[page](
+CREATE TABLE [page](
 	[id] [int] IDENTITY(1,1) NOT NULL,
 	[state] [int] NOT NULL,
 	[name] [varchar](255) NULL,
@@ -206,8 +179,7 @@ CREATE TABLE [dbo].[page](
 	[updated_date] [datetime] NULL,
 	[updated_user] [int] NULL,
 	[layout_id] [int] NULL
-) ON [PRIMARY]
-GO
+)
 ```
 
 ### Required `page` data
@@ -222,18 +194,21 @@ values
 
 Note that the user MUST EXIST in the users table!
 
+# Relationship tables
+The following two tables hold relationships that define the rendered pages and the site hierarchy; and indirectly, the navigation code output
+
 ## `viewtree` table
 The `viewtree` table holds an abstracted hierarchical relationship between Page **references**. This means that the same page may be referenced multiple times within the viewtree. Each viewtree entry is programmatically abstracted as a `Node` object.
 
  - `id` - auto-increment primary key.
  - `page_id` - required int FK to `page` table.
  - `parent_id` - required int parent ID, referencing entry in this table by ID.
- - `layout_id` - optional int ID lookup to `template` table. The system code will walk up the tree to determine teh layout for a given node, if this field is null/empty
+ - `layout_id` - optional int ID lookup to `template` table. The system code will walk up the tree to determine the layout for a given node, if this field is null/empty
  - `ordering` - optional int determining sibling order. This value is managed by the code.
 
 The create SQL is as follows:
 ```sql
-CREATE TABLE [dbo].[viewtree](
+CREATE TABLE [viewtree](
 	[id] [int] IDENTITY(1,1) NOT NULL,
 	[page_id] [int] NOT NULL,
 	[parent_id] [int] NOT NULL,
@@ -242,8 +217,30 @@ CREATE TABLE [dbo].[viewtree](
 )
 ```
 
-# Relationship tables
+The viewtree needs a default entry tying a Page to the root of the tree so a HTML page can be seen:
 
+```sql
+insert into viewtree (
+    page_id, 
+    parent_id, 
+    layout)
+values (
+    1,    --FK page ID. See default for `page`, above
+    0,    --root has no parent
+    1     --FK `layout` id. See default for `layout`, above
+)
+```
+
+## `page_content_ref` table
+This table maps content IDs to page IDs when a Content object is created or added to a slot on a page being edited. The back-end code determines the physical location of the content by mapping the `slot_num` field value to the CCMS content tag with the same number (see CCMS Tags - REF TODO)
+
+```sql
+CREATE TABLE [page_content_ref](
+	[content_id] [int] NOT NULL,
+	[page_id] [int] NOT NULL,
+	[slot_num] [int] NULL
+)
+```
 
 # Lookup tables
 Currently, there is only one lookup table, though the Permissions could well benefit from also being held in a table. 
