@@ -243,10 +243,42 @@ CREATE TABLE [page_content_ref](
 ```
 
 # Lookup tables
-Currently, there is only one lookup table, though the Permissions could well benefit from also being held in a table. 
+Currently, there is one static lookup table, `state`, though the Permissions could well benefit from also being held in a table. There are also two extendable lookup tables - `session_data` and `content_types`. 
 
 The existing `state` lookup table should be considered **read only**, and **must** be populated prior to the system being used. The values therein are used for workflow states of various object types, and will restrict the visibility of any editing controls and options within them depending on the permissions mask applied to the logged in user. 
 
 It is planned that content objects flagged with a state other than ACTIVE on a logged into page, or indeed pages themselves, will only be visible to logged in users with appropriate permissions.
 
+## `state` table
+
+This table must be populated prior to use because `content_version` workflow states require the values found in this table.
+
+```sql
+CREATE TABLE [state](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[name] [varchar](15) NOT NULL,
+	[description] [varchar](255) NULL
+) 
+```
+
+and the following 5 entries need to be inserted:
+
+```sql
+USE [ccms]
+GO
+SET IDENTITY_INSERT [dbo].[state] ON 
+GO
+INSERT [dbo].[state] ([id], [name], [description]) VALUES (1, N'active', N'Active, visible content')
+GO
+INSERT [dbo].[state] ([id], [name], [description]) VALUES (2, N'atwork', N'Content being edited')
+GO
+INSERT [dbo].[state] ([id], [name], [description]) VALUES (3, N'pending', N'Content awaiting approval')
+GO
+INSERT [dbo].[state] ([id], [name], [description]) VALUES (4, N'expired', N'Content that is no longer within date')
+GO
+INSERT [dbo].[state] ([id], [name], [description]) VALUES (5, N'rejected', N'Content failing approval')
+GO
+SET IDENTITY_INSERT [dbo].[state] OFF
+GO
+```
 
