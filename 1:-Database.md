@@ -253,9 +253,13 @@ It is planned that content objects flagged with a state other than ACTIVE on a l
 
 This table must be populated prior to use because `content_version` workflow states require the values found in this table.
 
+ - `id` - required int, the ID of the state. should not be autoincrement
+ - `name` - required varchar, the state name
+ - `description` - optional varchar, description of state
+
 ```sql
 CREATE TABLE [state](
-	[id] [int] IDENTITY(1,1) NOT NULL,
+	[id] [int] NOT NULL,    --does not need to be autoincrement!
 	[name] [varchar](15) NOT NULL,
 	[description] [varchar](255) NULL
 ) 
@@ -264,21 +268,56 @@ CREATE TABLE [state](
 and the following 5 entries need to be inserted:
 
 ```sql
-USE [ccms]
-GO
-SET IDENTITY_INSERT [dbo].[state] ON 
-GO
-INSERT [dbo].[state] ([id], [name], [description]) VALUES (1, N'active', N'Active, visible content')
-GO
-INSERT [dbo].[state] ([id], [name], [description]) VALUES (2, N'atwork', N'Content being edited')
-GO
-INSERT [dbo].[state] ([id], [name], [description]) VALUES (3, N'pending', N'Content awaiting approval')
-GO
-INSERT [dbo].[state] ([id], [name], [description]) VALUES (4, N'expired', N'Content that is no longer within date')
-GO
-INSERT [dbo].[state] ([id], [name], [description]) VALUES (5, N'rejected', N'Content failing approval')
-GO
-SET IDENTITY_INSERT [dbo].[state] OFF
-GO
+INSERT [state] ([id], [name], [description]) VALUES (1, 'active', 'Active, visible content')
+INSERT [state] ([id], [name], [description]) VALUES (2, 'atwork', 'Content being edited')
+INSERT [state] ([id], [name], [description]) VALUES (3, 'pending', 'Content awaiting approval')
+INSERT [state] ([id], [name], [description]) VALUES (4, 'expired', 'Content that is no longer within date')
+INSERT [state] ([id], [name], [description]) VALUES (5, 'rejected', 'Content failing approval')
 ```
 
+## `content_types` table
+The `content_types` table holds at least one content category. The types are currently used purely as a filter when selecting existing content objects.
+
+ - `id` - PK, int, required autoincrement
+ - `name` - required varchar, name of content type
+ - `description` - optional varchar, description of content type
+
+```sql
+CREATE TABLE [content_types](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[name] [varchar](50) NOT NULL,
+	[description] [varchar](255) NULL
+)
+```
+
+We need at least one entry:
+
+```sql
+INSERT [content_types] (
+    [name],
+    [description]
+)
+values(
+    'default',
+    'default content type'
+)
+```
+
+## `session_data` table
+Finally, a table holding logged-in user session data is required. This table acts as a lookup table for a given session key, held as a cookie value against the current login session. [_Note there is work to do here to properly time out a session_]
+
+ - `session_id` - required varchar, maps to user session GUID cookie
+ - `user_id` - FK required user ID
+ - `user_data` - required varchar JSON data of user properties
+ - `active` - required int (0 or 1) is session active [_Note some work needed to time out better_]
+ - session_opened - required datetime when session was first opened [_Note, some work neededto time out better_]
+
+```sql
+CREATE TABLE [session_data](
+	[session_id] [varchar](50) NOT NULL,
+	[user_id] [int] NOT NULL,
+	[user_data] [varchar](255) NOT NULL,
+	[active] [int] NOT NULL,
+	[session_opened] [datetime] NOT NULL
+)
+```
