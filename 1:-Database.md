@@ -222,6 +222,26 @@ values
 
 Note that the user MUST EXIST in the users table!
 
+## `viewtree` table
+The `viewtree` table holds an abstracted hierarchical relationship between Page **references**. This means that the same page may be referenced multiple times within the viewtree. Each viewtree entry is programmatically abstracted as a `Node` object.
+
+ - `id` - auto-increment primary key.
+ - `page_id` - required int FK to `page` table.
+ - `parent_id` - required int parent ID, referencing entry in this table by ID.
+ - `layout_id` - optional int ID lookup to `template` table. The system code will walk up the tree to determine teh layout for a given node, if this field is null/empty
+ - `ordering` - optional int determining sibling order. This value is managed by the code.
+
+The create SQL is as follows:
+```sql
+CREATE TABLE [dbo].[viewtree](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[page_id] [int] NOT NULL,
+	[parent_id] [int] NOT NULL,
+	[layout_id] [int] NULL,
+	[ordering] [int] NULL
+)
+```
+
 # Relationship tables
 
 
